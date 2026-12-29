@@ -1,7 +1,8 @@
-"""Landing page for Smart Kitchen AI."""
+"""Landing page for Smart Kitchen AI (English / Myanmar)."""
 
 import streamlit as st
 
+from i18n import get_lang, landing_text, toggle_lang, tr
 from theme import (
     ICON_ARROW,
     ICON_CAMERA,
@@ -32,108 +33,109 @@ def _brand(extra_class: str = "") -> str:
     )
 
 
-HERO_COPY = f"""
-<div class="lp-hero-copy">
-  <span class="lp-hero-pill"><span class="spark">{ICON_SPARK}</span> Your AI sous-chef for everyday cooking</span>
-  <h1 class="lp-hero-title">Cook something <em>delicious</em> with what you <span class="underline">already have.</span></h1>
-  <p class="lp-hero-sub">Snap a photo of your fridge or type the ingredients on hand — Smart Kitchen AI finds recipes you can cook right now, then builds your shopping list.</p>
-</div>
-"""
-
-HERO_META = f"""
-<div class="lp-hero-meta">
-  <span><span class="tick">{ICON_CHECK}</span> Free to try</span>
-  <span><span class="tick">{ICON_CHECK}</span> No account needed</span>
-  <span><span class="tick">{ICON_CHECK}</span> Phone &amp; desktop</span>
-  <a href="#how">See how it works {ICON_ARROW}</a>
-</div>
-"""
+def _hero_copy(L: dict) -> str:
+    return f"""
+    <div class="lp-hero-copy">
+      <span class="lp-hero-pill"><span class="spark">{ICON_SPARK}</span> {L['hero_pill']}</span>
+      <h1 class="lp-hero-title">{L['hero_title']}</h1>
+      <p class="lp-hero-sub">{L['hero_sub']}</p>
+    </div>
+    """
 
 
-def _hero_stage() -> str:
+def _hero_meta(L: dict) -> str:
+    return f"""
+    <div class="lp-hero-meta">
+      <span><span class="tick">{ICON_CHECK}</span> {L['hero_meta_try']}</span>
+      <span><span class="tick">{ICON_CHECK}</span> {L['hero_meta_account']}</span>
+      <span><span class="tick">{ICON_CHECK}</span> {L['hero_meta_devices']}</span>
+      <a href="#how">{L['hero_meta_how']} {ICON_ARROW}</a>
+    </div>
+    """
+
+
+def _hero_stage(L: dict) -> str:
+    chips = "".join(f'<span class="chip">{chip}</span>' for chip in L["stage_chips"])
+    list_rows = "".join(
+        (
+            f'<div class="list-row{" done" if done else ""}">'
+            f'<span class="tick">{"✓" if done else ""}</span> {text}</div>'
+        )
+        for text, done in L["stage_list_items"]
+    )
     return _clean(
-        """
+        f"""
 <div class="hero-stage">
   <div class="stage-blob blob-a"></div>
   <div class="stage-blob blob-b"></div>
   <div class="stage-dots"></div>
   <div class="float-card card-scan">
-    <div class="mini-eyebrow">Fridge scan</div>
-    <div class="scan-title">6 ingredients found</div>
-    <div class="chip-row">
-      <span class="chip">🥚 Eggs</span>
-      <span class="chip">🍅 Tomatoes</span>
-      <span class="chip">🧅 Onion</span>
-      <span class="chip">🧀 Feta</span>
-      <span class="chip">🥬 Spinach</span>
-    </div>
+    <div class="mini-eyebrow">{L['stage_scan_eyebrow']}</div>
+    <div class="scan-title">{L['stage_scan_title']}</div>
+    <div class="chip-row">{chips}</div>
   </div>
   <div class="float-card card-recipe">
     <div class="rc-top">
-      <span class="mini-eyebrow">Best match</span>
-      <span class="match-pill">92% match</span>
+      <span class="mini-eyebrow">{L['stage_best_match']}</span>
+      <span class="match-pill">{L['stage_match_pill']}</span>
     </div>
-    <div class="rc-title">Tomato &amp; spinach frittata</div>
-    <div class="rc-meta"><span>⏱ 20 min</span><span>🔥 380 kcal</span><span>🍽 2 servings</span></div>
+    <div class="rc-title">{L['stage_recipe_title']}</div>
+    <div class="rc-meta"><span>{L['stage_meta_time']}</span><span>{L['stage_meta_kcal']}</span><span>{L['stage_meta_servings']}</span></div>
     <div class="match-bar"><span style="width:92%"></span></div>
-    <div class="rc-steps"><span>1</span><span>2</span><span>3</span><em>3 easy steps</em></div>
+    <div class="rc-steps"><span>1</span><span>2</span><span>3</span><em>{L['stage_steps']}</em></div>
   </div>
   <div class="float-card card-list">
-    <div class="mini-eyebrow">Shopping list</div>
-    <div class="list-row done"><span class="tick">✓</span> Eggs</div>
-    <div class="list-row done"><span class="tick">✓</span> Tomatoes</div>
-    <div class="list-row"><span class="tick"></span> Fresh spinach</div>
-    <div class="list-row"><span class="tick"></span> Feta cheese</div>
+    <div class="mini-eyebrow">{L['stage_list_title']}</div>
+    {list_rows}
   </div>
-  <div class="float-badge"><span class="dot"></span> Powered by Gemini</div>
+  <div class="float-badge"><span class="dot"></span> {L['stage_powered']}</div>
 </div>
 """
     )
 
 
-HERO_STAGE = _hero_stage()
-
-
-FEATURES = f"""
+def _features(L: dict) -> str:
+    f1_chips = "".join(f'<span class="chip">{chip}</span>' for chip in L["feature1_chips"])
+    f3_rows = "".join(
+        (
+            f'<div class="fv-row{" on" if done else ""}">'
+            f'<span class="l"><i></i> {name}</span><em>{qty}</em></div>'
+        )
+        for name, qty, done in L["feature3_rows"]
+    )
+    return f"""
 <section id="features" class="lp-section">
   <div class="lp-section-head">
-    <span class="eyebrow">What it does</span>
-    <h2 class="lp-section-title">One kitchen assistant, three superpowers.</h2>
-    <p class="lp-section-sub">Everything you need to turn random fridge contents into a real meal — without endless scrolling or another grocery run.</p>
+    <span class="eyebrow">{L['features_eyebrow']}</span>
+    <h2 class="lp-section-title">{L['features_title']}</h2>
+    <p class="lp-section-sub">{L['features_sub']}</p>
   </div>
   <div class="feature-grid">
     <div class="feature-card">
       <div class="feature-icon">{ICON_CAMERA}</div>
-      <h3>Snap your fridge</h3>
-      <p>Upload a photo of your fridge or pantry and we&rsquo;ll spot the ingredients you already have — no typing required.</p>
+      <h3>{L['feature1_title']}</h3>
+      <p>{L['feature1_text']}</p>
       <div class="feature-visual">
-        <div class="chip-row">
-          <span class="chip">🥚 Eggs</span>
-          <span class="chip">🍅 Tomatoes</span>
-          <span class="chip">🥬 Spinach</span>
-        </div>
-        <div class="fv-drop">📷 Drop a fridge photo here</div>
+        <div class="chip-row">{f1_chips}</div>
+        <div class="fv-drop">{L['feature1_drop']}</div>
       </div>
     </div>
     <div class="feature-card">
       <div class="feature-icon">{ICON_PAN}</div>
-      <h3>Find recipes that fit</h3>
-      <p>Type what&rsquo;s on hand or let the photo do the talking. Get three cookable menus ranked by how well they match your kitchen.</p>
+      <h3>{L['feature2_title']}</h3>
+      <p>{L['feature2_text']}</p>
       <div class="feature-visual">
-        <div class="fv-recipe-top"><span>🍳 Tomato &amp; spinach frittata</span><span>92% match</span></div>
+        <div class="fv-recipe-top"><span>{L['feature2_visual_title']}</span><span>{L['feature2_visual_match']}</span></div>
         <div class="fv-bar"><span style="width:92%"></span></div>
-        <div class="fv-row"><span class="l">⏱ 20 min &nbsp;·&nbsp; 🔥 380 kcal</span><em>3 easy steps</em></div>
+        <div class="fv-row"><span class="l">{L['feature2_visual_meta']}</span><em>{L['feature2_visual_steps']}</em></div>
       </div>
     </div>
     <div class="feature-card">
       <div class="feature-icon">{ICON_CART}</div>
-      <h3>Build a shopping list</h3>
-      <p>Pick any dish and get a tidy checklist of ingredients with quantities, plus clear cooking steps. Copy it to your notes or download it.</p>
+      <h3>{L['feature3_title']}</h3>
+      <p>{L['feature3_text']}</p>
       <div class="feature-visual">
-        <div class="fv-row on"><span class="l"><i></i> Eggs</span><em>4</em></div>
-        <div class="fv-row on"><span class="l"><i></i> Tomatoes</span><em>3</em></div>
-        <div class="fv-row"><span class="l"><i></i> Fresh spinach</span><em>1 bag</em></div>
-        <div class="fv-row"><span class="l"><i></i> Feta cheese</span><em>100 g</em></div>
+        {f3_rows}
       </div>
     </div>
   </div>
@@ -145,40 +147,39 @@ def _promise_item(text: str) -> str:
     return f'<li><span class="ptick">{ICON_CHECK}</span> {text}</li>'
 
 
-HOW = f"""
+def _how(L: dict) -> str:
+    promise_items = "".join(_promise_item(item) for item in L["promise_items"])
+    return f"""
 <section id="how" class="lp-section">
   <div class="lp-section-head">
-    <span class="eyebrow">How it works</span>
-    <h2 class="lp-section-title">From fridge to dinner in three easy steps.</h2>
-    <p class="lp-section-sub">No setup, no complicated filters. Just tell Smart Kitchen what you have and let it do the thinking.</p>
+    <span class="eyebrow">{L['how_eyebrow']}</span>
+    <h2 class="lp-section-title">{L['how_title']}</h2>
+    <p class="lp-section-sub">{L['how_sub']}</p>
   </div>
   <div class="how-grid">
     <div class="steps-panel">
       <div class="how-step">
         <div class="how-num">01</div>
-        <div><h4>Snap it or type it</h4><p>Photograph your fridge or pantry, or simply type the ingredients you have on hand.</p></div>
+        <div><h4>{L['how1_title']}</h4><p>{L['how1_text']}</p></div>
       </div>
       <div class="how-step">
         <div class="how-num">02</div>
-        <div><h4>Pick your best match</h4><p>Get three cookable recipes ranked by how well they match what&rsquo;s already in your kitchen.</p></div>
+        <div><h4>{L['how2_title']}</h4><p>{L['how2_text']}</p></div>
       </div>
       <div class="how-step">
         <div class="how-num">03</div>
-        <div><h4>Shop and start cooking</h4><p>Turn any dish into a tidy ingredient checklist with quantities, then tick items off as you go.</p></div>
+        <div><h4>{L['how3_title']}</h4><p>{L['how3_text']}</p></div>
       </div>
     </div>
     <div class="promise-panel">
       <div>
-        <div class="promise-eyebrow">Why you&rsquo;ll love it</div>
-        <h3>Less food wasted.<br>Less guesswork at 6 p.m.</h3>
+        <div class="promise-eyebrow">{L['promise_eyebrow']}</div>
+        <h3>{L['promise_title']}</h3>
         <ul class="promise-list">
-          {_promise_item("Recipes built around what you already own")}
-          {_promise_item("Missing ingredients clearly flagged before you start")}
-          {_promise_item("A shopping list you can tick off in the store")}
-          {_promise_item("One experience that feels right on phone and desktop")}
+          {promise_items}
         </ul>
       </div>
-      <div class="promise-foot">Powered by Google Gemini &nbsp;·&nbsp; Works in any modern browser</div>
+      <div class="promise-foot">{L['promise_foot']}</div>
     </div>
   </div>
 </section>
@@ -189,18 +190,19 @@ def _point(icon: str, text: str) -> str:
     return f'<li><span class="sp-ic">{icon}</span> {text}</li>'
 
 
-SCREENS = f"""
+def _screens(L: dict) -> str:
+    points = "".join(_point(icon, text) for icon, text in zip(
+        (ICON_PHONE, ICON_MONITOR, ICON_SPARK, ICON_SHIELD), L["screens_points"]
+    ))
+    return f"""
 <section id="screens" class="lp-section">
   <div class="screens-grid">
     <div class="screens-copy">
-      <span class="eyebrow">Phone + desktop</span>
-      <h2>Beautiful on the big screen. Effortless on the small one.</h2>
-      <p>The same smart kitchen, tuned for wherever you are cooking. On phones, the workspace becomes a thumb-friendly switcher with full-width buttons and neatly stacked cards. On desktop, everything breathes with a spacious, focused layout.</p>
+      <span class="eyebrow">{L['screens_eyebrow']}</span>
+      <h2>{L['screens_title']}</h2>
+      <p>{L['screens_text']}</p>
       <ul class="screen-points">
-        {_point(ICON_PHONE, "Thumb-friendly tabs &amp; buttons")}
-        {_point(ICON_MONITOR, "Cards that stack on any screen")}
-        {_point(ICON_SPARK, "Copy your list for notes apps")}
-        {_point(ICON_SHIELD, "Installable Android app")}
+        {points}
       </ul>
     </div>
     <div class="devices">
@@ -236,14 +238,14 @@ SCREENS = f"""
           <div class="p-nav"><i></i> Smart Kitchen AI</div>
           <div class="b-line big w80"></div>
           <div class="b-line w55"></div>
-          <div class="p-tabs"><span class="on">Scan</span><span>Recipes</span><span>Shopping</span></div>
+          <div class="p-tabs"><span class="on">{L['mock_scan']}</span><span>{L['mock_recipes']}</span><span>{L['mock_shopping']}</span></div>
           <div class="p-card">
             <div class="b-line accent w40"></div>
             <div class="b-line w70"></div>
             <div class="b-line w50"></div>
-            <div class="p-btn">Analyze photo</div>
+            <div class="p-btn">{L['mock_analyze']}</div>
           </div>
-          <div class="p-stat"><span>3 menus</span><span>410 kcal</span></div>
+          <div class="p-stat"><span>{L['mock_menus']}</span><span>410 kcal</span></div>
         </div>
       </div>
     </div>
@@ -252,95 +254,86 @@ SCREENS = f"""
 """
 
 
-FAQ_ITEMS = [
-    (
-        "Do I need an account to use it?",
-        "No. Open the app and you&rsquo;re cooking. There&rsquo;s nothing to sign up for and nothing to download — though an Android APK is available if you prefer an app icon on your home screen.",
-    ),
-    (
-        "Do I need my own Gemini API key?",
-        "The hosted version uses the site&rsquo;s own Gemini connection. If you run Smart Kitchen AI yourself, add your Gemini API key to <code>.env</code> or Streamlit Secrets, or paste it under Settings in the app.",
-    ),
-    (
-        "How accurate are the recipes and calorie estimates?",
-        "Recipes and calorie estimates are AI-generated suggestions meant to inspire you. Always double-check allergens, raw-meat and seafood safety, and any dietary restrictions before cooking.",
-    ),
-    (
-        "Can I use it on my phone?",
-        "Yes. Use the web app in any phone browser or install the Smart Kitchen AI Android app. The layout switches to full-width buttons, scrollable tabs and stacked cards so everything is easy to tap.",
-    ),
-    (
-        "Where can I get a free Gemini API key?",
-        'Visit <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, create a key, and paste it into Settings if the app asks for one.',
-    ),
-]
-
-
-def _faq_html() -> str:
+def _faq_html(L: dict) -> str:
     rows = []
-    for q, a in FAQ_ITEMS:
+    for q, a in L["faq_items"]:
         rows.append(
             f'<details class="faq-item"><summary>{q}<span class="faq-plus">+</span></summary><p>{a}</p></details>'
         )
     return _clean(
         '<section id="faq" class="lp-section">'
         '<div class="lp-section-head">'
-        '<span class="eyebrow">Good to know</span>'
-        '<h2 class="lp-section-title">Questions, answered.</h2>'
+        f'<span class="eyebrow">{L["faq_eyebrow"]}</span>'
+        f'<h2 class="lp-section-title">{L["faq_title"]}</h2>'
         "</div>"
         f'<div class="faq-wrap">{"".join(rows)}</div>'
         "</section>"
     )
 
 
-FAQ = _faq_html()
-
-CTA_COPY = """
-<div class="cta-eyebrow">Ready when you are</div>
-<h2 class="cta-title">Hungry? Let&rsquo;s see what you can make.</h2>
-<p class="cta-sub">Open the kitchen, show us what&rsquo;s in the fridge, and get dinner ideas in seconds.</p>
-"""
-
-FOOTER = f"""
-<footer class="lp-footer">
-  <div class="lp-footer-left">
-    {_brand()}
-    <div class="lp-footer-note">AI recipe suggestions can be imperfect — always check allergens, freshness and food safety before cooking.</div>
-  </div>
-  <div class="lp-footer-links">
-    <a href="#features">Features</a>
-    <a href="#how">How it works</a>
-    <a href="#screens">Phone &amp; desktop</a>
-    <a href="#faq">FAQ</a>
-  </div>
-</footer>
-"""
+def _cta_copy(L: dict) -> str:
+    return f"""
+    <div class="cta-eyebrow">{L['cta_eyebrow']}</div>
+    <h2 class="cta-title">{L['cta_title']}</h2>
+    <p class="cta-sub">{L['cta_sub']}</p>
+    """
 
 
-NAV = f"""
-<nav class="lp-nav">
-  <a class="brand" href="#top">{_brand()}</a>
-  <div class="lp-links">
-    <a href="#features">Features</a>
-    <a href="#how">How it works</a>
-    <a href="#screens">Phone &amp; desktop</a>
-    <a href="#faq">FAQ</a>
-  </div>
-</nav>
-"""
+def _footer(L: dict) -> str:
+    return f"""
+    <footer class="lp-footer">
+      <div class="lp-footer-left">
+        {_brand()}
+        <div class="lp-footer-note">{L['footer_note']}</div>
+      </div>
+      <div class="lp-footer-links">
+        <a href="#features">{L['nav_features']}</a>
+        <a href="#how">{L['nav_how']}</a>
+        <a href="#screens">{L['nav_screens']}</a>
+        <a href="#faq">{L['nav_faq']}</a>
+      </div>
+    </footer>
+    """
+
+
+def _nav(L: dict) -> str:
+    return f"""
+    <nav class="lp-nav">
+      <a class="brand" href="#top">{_brand()}</a>
+      <div class="lp-links">
+        <a href="#features">{L['nav_features']}</a>
+        <a href="#how">{L['nav_how']}</a>
+        <a href="#screens">{L['nav_screens']}</a>
+        <a href="#faq">{L['nav_faq']}</a>
+      </div>
+    </nav>
+    """
 
 
 def render_landing(on_enter) -> None:
-    """Render the full marketing landing page."""
+    """Render the full marketing landing page in the active language."""
+    lang = get_lang()
+    L = landing_text(lang)
+    T = tr  # app-level labels (language toggle etc.)
+
     st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
     with st.container(key="lp_nav"):
-        nav_col, btn_col = st.columns([1, 0.34], vertical_alignment="center", wrap=False)
+        nav_col, lang_col, btn_col = st.columns([1, 0.17, 0.32], vertical_alignment="center", wrap=False)
         with nav_col:
-            st.markdown(_clean(NAV), unsafe_allow_html=True)
+            st.markdown(_clean(_nav(L)), unsafe_allow_html=True)
+        with lang_col:
+            st.button(
+                T("lang_toggle"),
+                icon=":material/translate:",
+                key="landing_lang_toggle",
+                on_click=toggle_lang,
+                help=T("lang_toggle_help"),
+                width="stretch",
+            )
         with btn_col:
             st.button(
-                "Open app",
+                L["open_app"],
                 icon=":material/arrow_forward:",
                 key="nav_open_app",
                 on_click=on_enter,
@@ -351,33 +344,33 @@ def render_landing(on_enter) -> None:
     with st.container(key="hero_cols"):
         left, right = st.columns([1.06, 0.94], wrap=False)
         with left:
-            st.markdown(_clean(HERO_COPY), unsafe_allow_html=True)
+            st.markdown(_clean(_hero_copy(L)), unsafe_allow_html=True)
             with st.container(key="hero_cta"):
                 st.button(
-                    "Open the kitchen",
+                    L["cta_button"],
                     icon=":material/restaurant_menu:",
                     type="primary",
                     key="hero_open_app",
                     on_click=on_enter,
                     width="stretch",
                 )
-            st.markdown(_clean(HERO_META), unsafe_allow_html=True)
+            st.markdown(_clean(_hero_meta(L)), unsafe_allow_html=True)
         with right:
-            st.markdown(HERO_STAGE, unsafe_allow_html=True)
+            st.markdown(_hero_stage(L), unsafe_allow_html=True)
 
-    st.markdown(_clean(FEATURES), unsafe_allow_html=True)
-    st.markdown(_clean(HOW), unsafe_allow_html=True)
-    st.markdown(_clean(SCREENS), unsafe_allow_html=True)
-    st.markdown(FAQ, unsafe_allow_html=True)
+    st.markdown(_clean(_features(L)), unsafe_allow_html=True)
+    st.markdown(_clean(_how(L)), unsafe_allow_html=True)
+    st.markdown(_clean(_screens(L)), unsafe_allow_html=True)
+    st.markdown(_faq_html(L), unsafe_allow_html=True)
 
     with st.container(key="lp_cta"):
-        st.markdown(_clean(CTA_COPY), unsafe_allow_html=True)
+        st.markdown(_clean(_cta_copy(L)), unsafe_allow_html=True)
         st.button(
-            "Open the kitchen",
+            L["cta_button"],
             icon=":material/arrow_forward:",
             key="bottom_open_app",
             on_click=on_enter,
             width="stretch",
         )
 
-    st.markdown(_clean(FOOTER), unsafe_allow_html=True)
+    st.markdown(_clean(_footer(L)), unsafe_allow_html=True)

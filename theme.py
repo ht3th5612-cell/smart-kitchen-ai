@@ -24,7 +24,7 @@ ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 ICON_SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>'
 
 BASE_CSS = r"""
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap');
 
 :root {
     --forest: #143F33;
@@ -44,8 +44,8 @@ BASE_CSS = r"""
     --accent-soft: #FBE7DE;
     --gold: #F1B84B;
     --gold-soft: #FDF3DE;
-    --font-body: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'DM Sans', 'Noto Sans Myanmar', 'Myanmar Text', 'Myanmar Sangam MN', 'Padauk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-display: 'Fraunces', 'Noto Sans Myanmar', 'Myanmar Text', 'Myanmar Sangam MN', 'Padauk', Georgia, 'Times New Roman', serif;
     --shadow-soft: 0 14px 36px rgba(18, 61, 50, 0.07);
     --shadow-hover: 0 22px 50px rgba(18, 61, 50, 0.12);
     --radius-xl: 28px;
@@ -54,6 +54,7 @@ BASE_CSS = r"""
 }
 
 html { scroll-behavior: smooth; }
+.lang-marker-my { display: none !important; }
 
 .stApp {
     background:
@@ -372,7 +373,7 @@ html { scroll-behavior: smooth; }
     border-bottom: 1px solid rgba(222, 229, 220, 0.75);
 }
 .st-key-lp_nav [data-testid="stHorizontalBlock"] { align-items: center; gap: 0.75rem; }
-.st-key-lp_nav [data-testid="stColumn"]:last-child { display: flex; justify-content: flex-end; align-items: center; }
+.st-key-lp_nav [data-testid="stColumn"]:not(:first-child) { display: flex; justify-content: flex-end; align-items: center; }
 .st-key-lp_nav .stButton { display: flex; justify-content: flex-end; }
 .st-key-lp_nav .stButton button {
     min-height: 2.6rem;
@@ -391,6 +392,21 @@ html { scroll-behavior: smooth; }
     background: var(--forest-deep) !important;
     border-color: var(--forest-deep) !important;
     color: #fff !important;
+}
+.st-key-lp_nav .st-key-landing_lang_toggle button {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid var(--line-strong) !important;
+    color: var(--forest) !important;
+    box-shadow: none !important;
+    padding: 0.5rem 0.85rem;
+    gap: 0.25rem;
+}
+.st-key-lp_nav .st-key-landing_lang_toggle button p,
+.st-key-lp_nav .st-key-landing_lang_toggle button span { color: var(--forest) !important; }
+.st-key-lp_nav .st-key-landing_lang_toggle button:hover {
+    background: var(--sage) !important;
+    border-color: #B9CEC0 !important;
+    color: var(--forest-deep) !important;
 }
 
 .lp-nav {
@@ -1233,7 +1249,7 @@ APP_CSS = r"""
     border-bottom: 1px solid rgba(222, 229, 220, 0.75);
 }
 .st-key-appbar .stMarkdown, .st-key-appbar .stMarkdown > div { height: auto !important; min-height: 0 !important; }
-.st-key-appbar [data-testid="stHorizontalBlock"] { align-items: center; gap: 0.6rem; }
+.st-key-appbar [data-testid="stHorizontalBlock"] { align-items: center; gap: 0.5rem; flex-wrap: nowrap !important; }
 .ws-brand { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; overflow: hidden; height: 34px; }
 .ws-brand .brand-mark { width: 33px; height: 33px; border-radius: 10px; }
 .ws-brand .brand-mark svg { width: 18px; height: 18px; }
@@ -1249,8 +1265,8 @@ APP_CSS = r"""
 .st-key-appbar .stButton button,
 .st-key-appbar [data-testid="stPopover"] button {
     min-height: 2.55rem !important;
-    padding: 0.4rem 0.8rem !important;
-    font-size: 0.86rem !important;
+    padding: 0.4rem 0.65rem !important;
+    font-size: 0.84rem !important;
     width: 100%;
     white-space: nowrap;
     box-shadow: none !important;
@@ -1665,6 +1681,61 @@ APP_CSS = r"""
 .pref-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3E9B6F; }
 .pref-note { color: var(--muted); font-size: 0.8rem; line-height: 1.45; margin: 0; }
 
+/* Language switch + result language notice */
+.lang-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.15rem 0 0.7rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 12px;
+    background: var(--gold-soft);
+    border: 1px solid #F0D9A6;
+    color: #6E4A0B;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.55;
+}
+
+/* Voice input */
+.st-key-voice_recipes_box,
+.st-key-voice_dish_box {
+    background: #FBFCF8;
+    border: 1.5px dashed #B9CFC0;
+    border-radius: 18px;
+    padding: 0.8rem 0.9rem 0.75rem;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+}
+.voice-title { font-size: 0.9rem; font-weight: 700; color: var(--forest); line-height: 1.5; }
+.voice-hint { color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+.voice-note {
+    border-radius: 12px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.55;
+}
+.voice-note.ok { background: var(--sage); color: var(--forest); }
+.voice-note.err { background: var(--accent-soft); color: var(--accent-deep); }
+.stApp [data-testid="stAudioInput"] button {
+    border-radius: 999px !important;
+    min-height: 2.6rem !important;
+    padding: 0.4rem 1rem !important;
+    font-weight: 700 !important;
+    background: var(--forest) !important;
+    border: 1px solid var(--forest) !important;
+    color: #FBF7EE !important;
+    box-shadow: none !important;
+}
+.stApp [data-testid="stAudioInput"] button:hover {
+    background: var(--forest-deep) !important;
+    border-color: var(--forest-deep) !important;
+}
+.stApp [data-testid="stAudioInput"] button p,
+.stApp [data-testid="stAudioInput"] button span { color: #FBF7EE !important; }
+.stApp [data-testid="stAudioInput"] audio { max-width: 100%; }
+
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -1701,7 +1772,26 @@ APP_CSS = r"""
 @media (max-width: 860px) {
     .lp-links { display: none; }
     .st-key-lp_nav { padding: 0.6rem 1rem; margin: 0 -1rem; }
-    .st-key-lp_nav .stButton button { min-height: 2.45rem !important; padding: 0.42rem 0.95rem !important; }
+    .st-key-lp_nav [data-testid="stHorizontalBlock"] { gap: 0.45rem !important; flex-wrap: nowrap !important; }
+    .st-key-lp_nav [data-testid="stColumn"]:first-child {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    .st-key-lp_nav [data-testid="stColumn"]:not(:first-child) {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        display: flex;
+        align-items: center;
+    }
+    .st-key-lp_nav .stButton button {
+        min-height: 2.4rem !important;
+        padding: 0.38rem 0.72rem !important;
+        font-size: 0.82rem !important;
+        gap: 0.22rem !important;
+    }
+    .st-key-lp_nav .st-key-landing_lang_toggle button { padding: 0.38rem 0.62rem !important; }
 }
 
 @media (max-width: 760px) {
@@ -1730,20 +1820,28 @@ APP_CSS = r"""
 }
 
 @media (max-width: 640px) {
-    .st-key-appbar [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 0.45rem !important; }
+    .st-key-ws_nav [data-testid="stButtonGroup"] button p { font-size: 0.78rem !important; }
+    .st-key-appbar [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 0.4rem !important; }
     .st-key-appbar [data-testid="stColumn"]:first-child {
         flex: 1 1 100% !important;
         width: 100% !important;
         min-width: 100% !important;
     }
     .st-key-appbar [data-testid="stColumn"]:not(:first-child) {
-        flex: 1 1 40% !important;
+        flex: 1 1 0 !important;
         width: auto !important;
         min-width: 0 !important;
+        display: flex;
+        align-items: center;
     }
+    .st-key-appbar [data-testid="stPopoverButton"] > div > div:last-child { display: none !important; }
     .st-key-appbar .stButton button,
-    .st-key-appbar [data-testid="stPopover"] button { min-height: 2.5rem !important; font-size: 0.86rem !important; }
-    .st-key-appbar [data-testid="stColumn"]:not(:first-child) { display: flex; align-items: center; }
+    .st-key-appbar [data-testid="stPopover"] button {
+        min-height: 2.5rem !important;
+        font-size: 0.8rem !important;
+        padding: 0.35rem 0.4rem !important;
+        gap: 0.18rem !important;
+    }
     .ws-intro { margin-top: 1.4rem; }
     .st-key-ws_nav { margin-top: 1rem; }
     .recipe-title { font-size: 1.2rem !important; }
@@ -1769,10 +1867,83 @@ APP_CSS = r"""
     .stat-value { font-size: 1.45rem; }
     .recipe-top { gap: 0.65rem; }
     .recipe-index { width: 36px; height: 36px; border-radius: 11px; font-size: 0.9rem; }
+    .st-key-lp_nav .brand { font-size: 0.84rem; gap: 0.35rem; min-width: 0; }
+    .st-key-lp_nav .brand-ai { display: none; }
+    .st-key-lp_nav .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
+    .st-key-lp_nav .brand-mark svg { width: 14px; height: 14px; }
+    .st-key-lp_nav .stButton button { padding: 0.34rem 0.52rem !important; font-size: 0.74rem !important; }
+    .st-key-lp_nav .stButton button [data-testid="stIconMaterial"] { display: none; }
+    .st-key-ws_nav [data-testid="stButtonGroup"] button [data-testid="stIconMaterial"] { font-size: 1rem; }
+    .st-key-ws_nav [data-testid="stButtonGroup"] button { padding-left: 0.3rem !important; padding-right: 0.3rem !important; }
+    .stApp:has(.lang-marker-my) .card-head h3 { font-size: 1.1rem; }
+    .stApp:has(.lang-marker-my) .card-head p { line-height: 1.65 !important; }
 }
 """
 
-GLOBAL_CSS = BASE_CSS + APP_CSS
+MYANMAR_CSS = r"""
+@media (max-width: 400px) {
+    .st-key-ws_nav [data-testid="stButtonGroup"] button,
+    .st-key-ws_nav [data-testid="stButtonGroup"] button p { font-size: 0.72rem !important; }
+    .st-key-ws_nav [data-testid="stButtonGroup"] button { gap: 0.25rem !important; }
+    .st-key-lp_nav .brand { font-size: 0.8rem; }
+}
+
+/* =========================================================
+   MYANMAR (BURMESE) TYPOGRAPHY
+   ========================================================= */
+.stApp:has(.lang-marker-my) { line-height: 1.75; }
+.stApp:has(.lang-marker-my) [data-testid="stMarkdownContainer"],
+.stApp:has(.lang-marker-my) input,
+.stApp:has(.lang-marker-my) textarea { line-height: 1.7 !important; }
+.stApp:has(.lang-marker-my) .lp-hero-title,
+.stApp:has(.lang-marker-my) .lp-section-title,
+.stApp:has(.lang-marker-my) .ws-title,
+.stApp:has(.lang-marker-my) .results-title,
+.stApp:has(.lang-marker-my) .menu-title,
+.stApp:has(.lang-marker-my) .card-head h3,
+.stApp:has(.lang-marker-my) .screens-copy h2,
+.stApp:has(.lang-marker-my) .promise-panel h3,
+.stApp:has(.lang-marker-my) .how-step h4,
+.stApp:has(.lang-marker-my) .feature-card h3,
+.stApp:has(.lang-marker-my) .rc-title,
+.stApp:has(.lang-marker-my) .scan-title,
+.stApp:has(.lang-marker-my) .section-mini h3,
+.stApp:has(.lang-marker-my) .recipe-title,
+.stApp:has(.lang-marker-my) .cta-title {
+    line-height: 1.5 !important;
+    letter-spacing: -0.005em !important;
+}
+.stApp:has(.lang-marker-my) .lp-hero-title em,
+.stApp:has(.lang-marker-my) .ws-title em,
+.stApp:has(.lang-marker-my) .brand-ai { font-style: normal; }
+.stApp:has(.lang-marker-my) .eyebrow,
+.stApp:has(.lang-marker-my) .ws-brand-sub,
+.stApp:has(.lang-marker-my) .detected-head,
+.stApp:has(.lang-marker-my) .mini-eyebrow,
+.stApp:has(.lang-marker-my) .promise-eyebrow,
+.stApp:has(.lang-marker-my) .cta-eyebrow {
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+}
+.stApp:has(.lang-marker-my) .lp-hero-sub,
+.stApp:has(.lang-marker-my) .lp-section-sub,
+.stApp:has(.lang-marker-my) .feature-card p,
+.stApp:has(.lang-marker-my) .how-step p,
+.stApp:has(.lang-marker-my) .screens-copy p,
+.stApp:has(.lang-marker-my) .promise-list li,
+.stApp:has(.lang-marker-my) .card-head p,
+.stApp:has(.lang-marker-my) .ws-sub,
+.stApp:has(.lang-marker-my) .step-text,
+.stApp:has(.lang-marker-my) .faq-item p { line-height: 1.8; }
+.stApp:has(.lang-marker-my) .brand { font-size: 1.02rem; }
+.stApp:has(.lang-marker-my) .lp-hero-title {
+    font-size: clamp(2.15rem, 4.3vw, 3.45rem) !important;
+    line-height: 1.42 !important;
+}
+.stApp:has(.lang-marker-my) .ws-title { line-height: 1.4 !important; }
+"""
+
+GLOBAL_CSS = BASE_CSS + APP_CSS + MYANMAR_CSS
 
 
 def inject_css() -> None:
